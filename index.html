@@ -103,6 +103,7 @@
         import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
         import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
         // ==========================================
         // CẤU HÌNH ẢNH .PNG
@@ -133,6 +134,12 @@
         const currentPositions = new Float32Array(P1_CONFIG.textParticleCount * 3);
         const targetPositions = new Float32Array(P1_CONFIG.textParticleCount * 3);
         let fwCanvas, fwCtx, fwWidth, fwHeight, fwParticles = [], fwFireworks = [], isFireworkActive = false;
+        if (isMobile) {
+    P1_CONFIG.textParticleCount = 28000;
+    P1_CONFIG.bgCount = 350;
+    P1_CONFIG.textParticleSize = 0.5;
+    bloomPass?.strength && (bloomPass.strength = 1.2);
+}
 
         // --- CONFIG PHASE 2 (INGOT) ---
         const INGOT_CONFIG = {
@@ -277,7 +284,7 @@
             const seq = ['5', '4', '3', '2', '1'];
             for (let n of seq) {
                 changeText(n);
-                // Đã sửa: Tăng thời gian chờ lên 2500 (2.5 giây) để nhảy số chậm hơn
+                // Đã sửa: Tăng thời gian chờ lên 1600 (1.6 giây) để nhảy số chậm hơn
                 await smartWait(1600);
             }
             await smartWait(200);
@@ -290,7 +297,7 @@
             setTimeout(() => fwFireworks.push(new Firework(fwWidth * 0.8, fwHeight, fwWidth * 0.8, fwHeight * 0.3)), 1000);
 
             await smartWait(1200);
-            changeText("An Khang\nThinh Vuong");
+            changeText("Chúc Mừng\nNăm Mới 2026\nAn Khang\nThinh Vuong");
             canSwitchToIngot = true;
             console.log("Sẵn sàng chuyển Thỏi Vàng");
         }
