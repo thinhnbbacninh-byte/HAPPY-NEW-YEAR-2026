@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HAPPY NEW YEAR 2026</title>
+    <title>Tet Magic - Final Gold 2026</title>
     <style>
         body {
             margin: 0;
@@ -103,14 +103,13 @@
         import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
         import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
         // ==========================================
         // CẤU HÌNH ẢNH .PNG
         // ==========================================
         const IMAGE_CONFIG = {
             folder: './images/',
-            files: ['1.png', '2.png', '3.png', '4.png', '5.png', '6.png']
+            files: ['1.png', '2.png', '3.png', '4.png', '5.png']
         };
 
         // --- GLOBAL VARIABLES ---
@@ -134,12 +133,6 @@
         const currentPositions = new Float32Array(P1_CONFIG.textParticleCount * 3);
         const targetPositions = new Float32Array(P1_CONFIG.textParticleCount * 3);
         let fwCanvas, fwCtx, fwWidth, fwHeight, fwParticles = [], fwFireworks = [], isFireworkActive = false;
-        if (isMobile) {
-    P1_CONFIG.textParticleCount = 28000;
-    P1_CONFIG.bgCount = 350;
-    P1_CONFIG.textParticleSize = 0.5;
-    bloomPass?.strength && (bloomPass.strength = 1.2);
-}
 
         // --- CONFIG PHASE 2 (INGOT) ---
         const INGOT_CONFIG = {
@@ -157,8 +150,7 @@
             photo: new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.6, metalness: 0.1, transparent: true })
         };
         const INGOT_STATE = { mode: 'INGOT', focusTarget: null, hand: { detected: false, x: 0, y: 0 }, rotation: { x: 0, y: 0 } };
-        let mainGroup;
-        let photoMeshGroup, particleSystem = [];
+        let mainGroup, photoMeshGroup, particleSystem = [];
         let firecrackerMesh, coinMesh, ochnaGroup;
 
         // ==========================================
@@ -187,31 +179,24 @@
                 }
                 // PHASE 2
                 else {
-    // Phase 2
-    if (Date.now() - phase2StartTime < 2000) return;
+                    if (Date.now() - phase2StartTime < 2000) return;
 
-    INGOT_STATE.hand.detected = true;
-    INGOT_STATE.hand.x = (landmarks[9].x - 0.5) * 2;
-    INGOT_STATE.hand.y = (landmarks[9].y - 0.5) * 2;
+                    INGOT_STATE.hand.detected = true;
+                    INGOT_STATE.hand.x = (landmarks[9].x - 0.5) * 2;
+                    INGOT_STATE.hand.y = (landmarks[9].y - 0.5) * 2;
 
-    if (pinch < 0.35) {
-        if (INGOT_STATE.mode !== 'FOCUS') {
-            INGOT_STATE.mode = 'FOCUS';
-            const photos = particleSystem.filter(p => p.type === 'PHOTO');
-            if (photos.length)
-                INGOT_STATE.focusTarget = photos[Math.floor(Math.random() * photos.length)].mesh;
-        }
-    }
-    else if (spread > 1.6) {
-        INGOT_STATE.mode = 'SCATTER';
-    }
-    else {
-        // ⭐ QUAN TRỌNG
-        INGOT_STATE.mode = 'INGOT';
-        INGOT_STATE.focusTarget = null;
-    }
-}
+                    if (spread < 1.3) INGOT_STATE.mode = 'INGOT';
 
+                    if (pinch < 0.35) {
+                        if (INGOT_STATE.mode !== 'FOCUS') {
+                            INGOT_STATE.mode = 'FOCUS';
+                            const photos = particleSystem.filter(p => p.type === 'PHOTO');
+                            if (photos.length) INGOT_STATE.focusTarget = photos[Math.floor(Math.random() * photos.length)].mesh;
+                        }
+                    } else if (spread > 1.6) {
+                        INGOT_STATE.mode = 'SCATTER';
+                    }
+                }
             } else {
                 isPaused = false; targetRotY = 0;
                 if (currentPhase === 2) INGOT_STATE.hand.detected = false;
@@ -284,20 +269,20 @@
             const seq = ['5', '4', '3', '2', '1'];
             for (let n of seq) {
                 changeText(n);
-                // Đã sửa: Tăng thời gian chờ lên 1600 (1.6 giây) để nhảy số chậm hơn
-                await smartWait(1600);
+                // Đã sửa: Tăng thời gian chờ lên 2500 (2.5 giây) để nhảy số chậm hơn
+                await smartWait(1500);
             }
             await smartWait(200);
             changeText("HAPPY\nNEW YEAR");
             // Đã sửa: Tăng thời gian hiện chữ Happy New Year lên 3 giây
-            await smartWait(3000);
+            await smartWait(1500);
 
             isFireworkActive = true;
             setTimeout(() => fwFireworks.push(new Firework(fwWidth * 0.2, fwHeight, fwWidth * 0.2, fwHeight * 0.3)), 0);
-            setTimeout(() => fwFireworks.push(new Firework(fwWidth * 0.8, fwHeight, fwWidth * 0.8, fwHeight * 0.3)), 1000);
+            setTimeout(() => fwFireworks.push(new Firework(fwWidth * 0.8, fwHeight, fwWidth * 0.8, fwHeight * 0.3)), 0);
 
-            await smartWait(1200);
-            changeText("Chúc Mừng\nNăm Mới 2026\nAn Khang\nThinh Vuong");
+            await smartWait(3000);
+            changeText("Chuc Mung\nNam Moi\n An Khang\nThinh Vuong");
             canSwitchToIngot = true;
             console.log("Sẵn sàng chuyển Thỏi Vàng");
         }
@@ -488,65 +473,59 @@
         function updatePhotoPositions() {
             const photos = particleSystem.filter(p => p.type === 'PHOTO');
             if (photos.length === 0) return;
-            photos.forEach((p, idx) => {
-                p.u = idx / photos.length; // Gán vị trí trên vòng tròn
-            });
+            const range = 1.6;
+            const step = range / (photos.length + 1);
+            const startU = -range / 2;
+            photos.forEach((p, i) => { p.mesh.userData.u = startU + step * (i + 1); p.calculatePositions(); });
         }
 
-        // --- LỚP PARTICLE (QUYẾT ĐỊNH CHUYỂN ĐỘNG) ---
         class Particle {
             constructor(mesh, type, isDust) {
-                this.mesh = mesh;
-                this.type = type;
-                this.isDust = isDust;
-                this.u = Math.random();
-                this.v = Math.random() * 0.5 + 0.25;
-                this.phi = Math.random() * Math.PI * 2;
-                this.theta = Math.random() * Math.PI;
-                this.speed = 0.1 + Math.random() * 0.2;
-                this.baseScale = mesh.scale.x;
+                this.mesh = mesh; this.type = type; this.isDust = isDust;
+                this.posIngot = new THREE.Vector3(); this.posScatter = new THREE.Vector3();
+                this.baseScale = mesh.scale.x; this.spinSpeed = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(2);
+                this.calculatePositions();
             }
-
-            update(dt, mode, focusTarget) {
-                const time = Date.now() * 0.001;
-
-                if (mode === 'FOCUS' && focusTarget && this.mesh === focusTarget) {
-                    // Zoom vào ảnh đang được chọn
-                    const targetPos = new THREE.Vector3(0, 10, 50);
-                    this.mesh.position.lerp(targetPos, 0.1);
-                    this.mesh.lookAt(camera.position);
-                    this.mesh.scale.setScalar(THREE.MathUtils.lerp(this.mesh.scale.x, this.baseScale * 2.5, 0.1));
-                } else if (mode === 'SCATTER') {
-                    // Hiệu ứng nổ tung khi xòe tay
-                    const targetPos = new THREE.Vector3(
-                        Math.cos(this.phi) * Math.sin(this.theta) * 150,
-                        Math.sin(this.phi) * Math.sin(this.theta) * 150,
-                        Math.cos(this.theta) * 150
-                    );
-                    this.mesh.position.lerp(targetPos, 0.05);
-                    this.mesh.rotation.x += dt * 2;
-                } else {
-                    // Chế độ bình thường: Bay quanh thỏi vàng
-                    this.mesh.scale.setScalar(THREE.MathUtils.lerp(this.mesh.scale.x, this.baseScale, 0.1));
-                    const radius = this.type === 'PHOTO' ? 45 : (this.isDust ? 60 : 35);
-                    const angle = time * this.speed + (this.u * Math.PI * 2);
-
-                    const tx = Math.cos(angle) * radius;
-                    const ty = Math.sin(time * 0.5 + this.phi) * 15;
-                    const tz = Math.sin(angle) * radius;
-
-                    this.mesh.position.lerp(new THREE.Vector3(tx, ty, tz), 0.05);
-                    this.mesh.lookAt(0, 0, 0);
+            calculatePositions() {
+                const rS = 50 + Math.random() * 30;
+                const theta = Math.random() * Math.PI * 2; const phi = Math.acos(2 * Math.random() - 1);
+                this.posScatter.set(rS * Math.sin(phi) * Math.cos(theta), rS * Math.sin(phi) * Math.sin(theta), rS * Math.cos(phi));
+                let u, v, radius;
+                if (this.type === 'PHOTO') { u = this.mesh.userData.u !== undefined ? this.mesh.userData.u : 0; v = Math.PI / 2; radius = 1.15; }
+                else { u = (Math.random() - 0.5) * 2.2; v = Math.random() * Math.PI * 2; radius = 0.65 + Math.random() * 0.35; }
+                const x = u * (INGOT_CONFIG.size.scaleX / 2);
+                const bellyFactor = Math.sqrt(Math.max(0, 1 - (u * u) / 1.5));
+                const z = Math.cos(v) * (INGOT_CONFIG.size.scaleZ / 2) * bellyFactor * radius;
+                const curveUp = Math.pow(Math.abs(u), 2.5) * 15;
+                const bodyY = Math.sin(v) * (INGOT_CONFIG.size.scaleY / 2) * bellyFactor;
+                let centerBump = 0;
+                if (Math.abs(u) < 0.4 && Math.sin(v) > 0.5) centerBump = 8 * Math.cos(u * Math.PI * 2) * (Math.sin(v) - 0.5) * 2;
+                const y = curveUp + bodyY + centerBump;
+                this.posIngot.set(x, y - 5, z);
+            }
+            update(dt, mode, targetMesh) {
+                let target = (mode === 'SCATTER') ? this.posScatter : this.posIngot;
+                if (mode === 'FOCUS' && this.mesh === targetMesh) {
+                    const targetWorldPos = new THREE.Vector3(0, INGOT_CONFIG.camera.y, 45);
+                    const desiredLocalPos = targetWorldPos.applyMatrix4(mainGroup.matrixWorld.clone().invert());
+                    target = desiredLocalPos;
                 }
+                const speed = (mode === 'FOCUS' && this.mesh === targetMesh) ? 5 : 2.5;
+                this.mesh.position.lerp(target, speed * dt);
+                if (mode === 'SCATTER') { this.mesh.rotation.x += this.spinSpeed.x * dt; this.mesh.rotation.y += this.spinSpeed.y * dt; }
+                else if (mode === 'INGOT' && !this.isDust) {
+                    if (this.type === 'PHOTO') { this.mesh.lookAt(this.mesh.position.x, this.mesh.position.y + 100, this.mesh.position.z + 100); this.mesh.rotation.x = 0; this.mesh.rotation.z = this.mesh.position.x * -0.01; }
+                    else { this.mesh.rotation.x += 0.5 * dt; this.mesh.rotation.y += 0.5 * dt; }
+                }
+                if (mode === 'FOCUS' && this.mesh === targetMesh) { this.mesh.lookAt(camera.position); this.mesh.scale.lerp(new THREE.Vector3(5, 5, 5), 4 * dt); }
+                else { let s = this.baseScale; if (this.isDust) s *= (0.8 + 0.6 * Math.sin(clock.elapsedTime * 5 + this.mesh.id)); if (this.type === 'PHOTO' && mode === 'FOCUS') s *= 0.5; this.mesh.scale.lerp(new THREE.Vector3(s, s, s), 4 * dt); }
             }
         }
 
         function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            composer.setSize(window.innerWidth, window.innerHeight);
-            resizeFw();
+            camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight); composer.setSize(window.innerWidth, window.innerHeight);
+            if (currentPhase === 1) resizeFw();
         }
     </script>
 </body>
